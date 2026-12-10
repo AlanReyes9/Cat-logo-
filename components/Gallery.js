@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { Chevron } from "./HeroSlider";
 
 export default function Gallery({ images, name }) {
   const [i, setI] = useState(0);
@@ -24,10 +25,10 @@ export default function Gallery({ images, name }) {
         <img src={images[i]} alt={`${name} — foto ${i + 1}`} onClick={() => setZoom(true)} />
         {images.length > 1 && (
           <>
-            <button className="nav prev" onClick={() => go(-1)} aria-label="Foto anterior">‹</button>
-            <button className="nav next" onClick={() => go(1)} aria-label="Foto siguiente">›</button>
+            <button className="nav prev" onClick={() => go(-1)} aria-label="Foto anterior"><Chevron dir="left" /></button>
+            <button className="nav next" onClick={() => go(1)} aria-label="Foto siguiente"><Chevron dir="right" /></button>
             <span className="counter">{i + 1} / {images.length}</span>
-            <div className="dots" aria-hidden>{images.map((_, k) => <span key={k} className={k === i ? "on" : ""} />)}</div>
+            <div className="leds dots" aria-hidden>{images.map((_, k) => <span key={k} className={k === i ? "led on" : "led"} />)}</div>
           </>
         )}
       </div>
@@ -42,7 +43,13 @@ export default function Gallery({ images, name }) {
       )}
       {zoom && (
         <div className="lightbox" onClick={() => setZoom(false)} role="dialog" aria-label="Foto ampliada" {...swipe}>
-          <img src={images[i]} alt={name} />
+          <img src={images[i]} alt={name} onClick={(e) => e.stopPropagation()} />
+          {images.length > 1 && (
+            <>
+              <button className="nav prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Foto anterior"><Chevron dir="left" /></button>
+              <button className="nav next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Foto siguiente"><Chevron dir="right" /></button>
+            </>
+          )}
           <button className="lightbox-close" aria-label="Cerrar">✕</button>
         </div>
       )}

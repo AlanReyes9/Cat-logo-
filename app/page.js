@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ProductCard from "@/components/ProductCard";
 import SetupNotice from "@/components/SetupNotice";
 import SortSelect from "@/components/SortSelect";
-import { Suspense } from "react";
+import HeroSlider from "@/components/HeroSlider";
+import Rail from "@/components/Rail";
 import { hasDatabase, listPublicProducts, listCategories } from "@/lib/db";
+import { money, discountPct } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +17,7 @@ export default async function CatalogPage({ searchParams }) {
   const q = typeof sp.q === "string" ? sp.q : "";
   const category = typeof sp.cat === "string" ? sp.cat : "";
   const sort = typeof sp.orden === "string" ? sp.orden : "";
+  const filtering = Boolean(q || category);
 
   let products = [], categories = [], error = null;
   if (hasDatabase()) {
@@ -26,62 +30,84 @@ export default async function CatalogPage({ searchParams }) {
 
   const link = (params) => {
     const u = new URLSearchParams();
-    const merged = { q, cat: category, orden: sort, ...params };
-    for (const [k, v] of Object.entries(merged)) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q, cat: category, orden: sort, ...params })) if (v) u.set(k, v);
     const s = u.toString();
     return s ? `/?${s}` : "/";
   };
 
+  // Destacados para el carrusel: los marcados como destacados; si no hay, los más recientes con foto
+  const withImg = products.filter((p) => p.images.length);
+  const byNewest = [...products].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  let featured = withImg.filter((p) => p.featured);
+  if (!featured.length) featured = byNewest.filter((p) => p.images.length);
+  const slides = featured.slice(0, 6).map((p) => ({
+    id: p.id, name: p.name, brand: p.brand, category: p.category, image: p.images[0],
+    priceText: money(p.price), oldText: discountPct(p) ? money(p.compare_price) : null, discount: discountPct(p),
+  }));
+  const offers = products.filter((p) => discountPct(p) > 0);
+  const newest = byNewest.slice(0, 10);
+
   return (
     <>
-      <SiteHeader />
-      <section className="hero">
-        <div className="wrap">
-          <h1>Piezas y componentes electrónicos</h1>
-          <p className="hero-sub">Encuentra lo que necesitas para tu proyecto o reparación. Precios actualizados y fotos reales.</p>
-          <form className="search" action="/" method="get">
-            <input type="search" name="q" defaultValue={q} placeholder="Buscar por nombre, marca o número de parte…" aria-label="Buscar" />
-            {category && <input type="hidden" name="cat" value={category} />}
-            {sort && <input type="hidden" name="orden" value={sort} />}
-            <button type="submit" aria-label="Buscar"><span className="hide-sm">Buscar</span><span className="show-sm" aria-hidden>🔍</span></button>
-          </form>
-        </div>
-      </section>
+      <SiteHeader q={q} />
+      {!filtering && !error && slides.length > 0 && <HeroSlider slides={slides} />}
 
       <main className="wrap main">
         {!hasDatabase() || error ? (
           <SetupNotice error={error} />
+        ) : products.length === 0 && !filtering ? (
+          <div className="empty">
+            <h2>El catálogo está vacío</h2>
+            <p>Agrega tu primer producto desde el panel de administración.</p>
+          </div>
         ) : (
           <>
-            <div className="toolbar">
-              <div className="chips">
-                <Link href={link({ cat: "" })} className={!category ? "chip active" : "chip"}>Todas</Link>
+            {categories.length > 0 && (
+              <nav className="cats" aria-label="Categorías">
+                <Link href={link({ cat: "" })} className={!category ? "cat active" : "cat"} aria-current={!category ? "page" : undefined}>Todo</Link>
                 {categories.map((c) => (
-                  <Link key={c.category} href={link({ cat: c.category })} className={category === c.category ? "chip active" : "chip"}>
-                    {c.category} <small>{c.total}</small>
+                  <Link key={c.category} href={link({ cat: c.category })} className={category === c.category ? "cat active" : "cat"} aria-current={category === c.category ? "page" : undefined}>
+                    {c.category} <span className="cat-n">{c.total}</span>
                   </Link>
                 ))}
-              </div>
-              <div className="sort">
-                <span className="muted small">Ordenar:</span>
-                <Suspense fallback={null}><SortSelect value={sort} /></Suspense>
-              </div>
-            </div>
-
-            <p className="muted small results">
-              {products.length} {products.length === 1 ? "producto" : "productos"}
-              {q && <> para “{q}” · <Link href={link({ q: "" })}>quitar búsqueda</Link></>}
-            </p>
-
-            {products.length === 0 ? (
-              <div className="empty">
-                <p>No hay productos que coincidan.</p>
-              </div>
-            ) : (
-              <div className="grid">
-                {products.map((p) => <ProductCard key={p.id} p={p} />)}
-              </div>
+              </nav>
             )}
+
+            {!filtering && offers.length > 0 && (
+              <Rail title="Ofertas" note="Precios rebajados por tiempo limitado">
+                {offers.map((p) => <ProductCard key={p.id} p={p} />)}
+              </Rail>
+            )}
+            {!filtering && newest.length > 3 && (
+              <Rail title="Recién llegados">
+                {newest.map((p) => <ProductCard key={p.id} p={p} />)}
+              </Rail>
+            )}
+
+            <section className="catalog" id="catalogo">
+              <div className="catalog-head">
+                <div>
+                  <h2>{q ? `Resultados para “${q}”` : category || "Todo el catálogo"}</h2>
+                  <p className="muted small">
+                    {products.length} {products.length === 1 ? "producto" : "productos"}
+                    {filtering && <Link className="clear-filter" href="/">Quitar filtro</Link>}
+                  </p>
+                </div>
+                <label className="sort">
+                  <span className="muted small">Ordenar por</span>
+                  <Suspense fallback={null}><SortSelect value={sort} /></Suspense>
+                </label>
+              </div>
+              {products.length === 0 ? (
+                <div className="empty">
+                  <h2>No encontramos esa pieza</h2>
+                  <p>Prueba con otro nombre o número de parte, o escríbenos y la buscamos por ti.</p>
+                  <Link href="/" className="btn">Ver todo el catálogo</Link>
+                </div>
+              ) : (
+                <div className="grid">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+              )}
+            </section>
           </>
         )}
       </main>

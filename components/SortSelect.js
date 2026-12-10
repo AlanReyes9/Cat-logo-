@@ -17,7 +17,7 @@ export default function SortSelect({ value }) {
         router.push(s ? `/?${s}` : "/");
       }}
     >
-      <option value="">Destacados</option>
+      <option value="">Relevancia</option>
       <option value="precio-asc">Precio: menor a mayor</option>
       <option value="precio-desc">Precio: mayor a menor</option>
       <option value="nombre">Nombre</option>

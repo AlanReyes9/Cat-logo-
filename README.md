@@ -15,7 +15,7 @@ La tabla `products` se crea sola la primera vez que la app se conecta a la base 
 | `DATABASE_URL` | La crea Vercel al conectar Neon (Storage → Neon). |
 | `ADMIN_PASSWORD` | Contraseña del panel `/admin`. |
 | `NEXT_PUBLIC_STORE_NAME` | Nombre de la tienda (opcional). |
-| `NEXT_PUBLIC_CURRENCY` | Moneda, p. ej. `MXN`, `USD`, `COP` (opcional, por defecto MXN). |
+| `NEXT_PUBLIC_CURRENCY` | Moneda (opcional, por defecto `DOP` → RD$). |
 | `NEXT_PUBLIC_WHATSAPP` | Número con lada internacional, solo dígitos (opcional). |
 
 ## Desarrollo local

@@ -4,8 +4,10 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Gallery from "@/components/Gallery";
 import ProductCard from "@/components/ProductCard";
+import Rail from "@/components/Rail";
+import { WaIcon } from "@/components/SiteHeader";
 import { getProduct, getRelated, hasDatabase } from "@/lib/db";
-import { money, WHATSAPP } from "@/lib/format";
+import { money, discountPct, WHATSAPP } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -26,8 +28,8 @@ export default async function ProductPage({ params }) {
   if (!hasDatabase()) notFound();
   const p = await getProduct(id, { onlyActive: true });
   if (!p) notFound();
-  const related = await getRelated(p);
-  const discount = p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
+  const related = await getRelated(p, 10);
+  const discount = discountPct(p);
   const specs = (p.specs || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
     const idx = l.indexOf(":");
     return idx > 0 ? [l.slice(0, idx).trim(), l.slice(idx + 1).trim()] : [l, ""];
@@ -38,7 +40,7 @@ export default async function ProductPage({ params }) {
     <>
       <SiteHeader />
       <main className="wrap main has-buybar">
-        <nav className="crumbs">
+        <nav className="crumbs" aria-label="Ruta">
           <Link href="/">Catálogo</Link>
           {p.category && <> / <Link href={`/?cat=${encodeURIComponent(p.category)}`}>{p.category}</Link></>}
           {" "}/ <span className="crumb-current">{p.name}</span>
@@ -47,25 +49,24 @@ export default async function ProductPage({ params }) {
         <div className="detail">
           <Gallery images={p.images} name={p.name} />
           <div className="detail-info">
-            {p.category && <span className="card-cat">{p.category}</span>}
             <h1>{p.name}</h1>
             {(p.brand || p.sku) && (
-              <p className="muted">
-                {p.brand && <>Marca: <b>{p.brand}</b></>}
-                {p.brand && p.sku && " · "}
-                {p.sku && <>No. de parte: <b>{p.sku}</b></>}
-              </p>
+              <dl className="ids">
+                {p.brand && <div><dt>Marca</dt><dd>{p.brand}</dd></div>}
+                {p.sku && <div><dt>No. de parte</dt><dd className="sku">{p.sku}</dd></div>}
+              </dl>
             )}
             <div className="detail-price">
               <span className="price big">{money(p.price)}</span>
-              {discount > 0 && <><span className="price-old">{money(p.compare_price)}</span><span className="tag tag-sale static">-{discount}%</span></>}
+              {discount > 0 && <><s className="price-old">{money(p.compare_price)}</s><span className="badge badge-sale static">Ahorras {discount}%</span></>}
             </div>
             <p className={p.stock > 0 ? "stock in" : "stock out"}>
-              {p.stock > 0 ? `Disponible · ${p.stock} en existencia` : "Agotado por el momento"}
+              <span className="stock-led" aria-hidden />
+              {p.stock > 0 ? `Disponible, ${p.stock} en existencia` : "Agotado por el momento"}
             </p>
             {WHATSAPP && (
               <a className="btn btn-wa" href={`https://wa.me/${WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer">
-                Pedir por WhatsApp
+                <WaIcon /> Pedir por WhatsApp
               </a>
             )}
             {p.description && (
@@ -90,20 +91,19 @@ export default async function ProductPage({ params }) {
         </div>
 
         {related.length > 0 && (
-          <section className="related">
-            <h2>También te puede interesar</h2>
-            <div className="grid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
-          </section>
+          <Rail title={`Más en ${p.category}`}>
+            {related.map((r) => <ProductCard key={r.id} p={r} />)}
+          </Rail>
         )}
       </main>
       <div className="buybar">
         <div>
           <span className="price">{money(p.price)}</span>
-          <span className={p.stock > 0 ? "stock in" : "stock out"}>{p.stock > 0 ? "Disponible" : "Agotado"}</span>
+          <span className={p.stock > 0 ? "stock in" : "stock out"}><span className="stock-led" aria-hidden />{p.stock > 0 ? "Disponible" : "Agotado"}</span>
         </div>
         {WHATSAPP && (
           <a className="btn btn-wa" href={`https://wa.me/${WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer">
-            Pedir por WhatsApp
+            <WaIcon /> Pedir
           </a>
         )}
       </div>
