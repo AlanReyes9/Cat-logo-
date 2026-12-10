@@ -20,16 +20,12 @@ export default async function AdminPage({ searchParams }) {
   if (hasDatabase()) {
     try { products = await listAllProducts(); } catch (e) { error = e.message; }
   }
-  const blobReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
   return (
     <>
       <AdminHeader />
       <main className="wrap main">
         {sp.ok && MSG[sp.ok] && <p className="flash">{MSG[sp.ok]}</p>}
-        {!blobReady && (
-          <p className="warn small">Para subir fotos desde tu equipo conecta un <b>Blob store</b> al proyecto en Vercel (Storage → Blob). Mientras tanto puedes pegar enlaces de imágenes.</p>
-        )}
         {!hasDatabase() || error ? <SetupNotice error={error} /> : (
           <>
             <div className="admin-top">

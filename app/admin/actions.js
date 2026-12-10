@@ -2,9 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { del } from "@vercel/blob";
 import { isAdmin, passwordMatches, startSession, endSession } from "@/lib/auth";
-import { upsertProduct, deleteProductById, setActive } from "@/lib/db";
+import { upsertProduct, deleteProductById, setActive, deleteImages, cleanupOrphanImages } from "@/lib/db";
 
 async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -34,14 +33,6 @@ function num(formData, key) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-function isBlobUrl(url) {
-  try {
-    return new URL(url).hostname.endsWith(".blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
-
 export async function saveProduct(_prev, formData) {
   await requireAdmin();
   const id = formData.get("id") ? Number(formData.get("id")) : null;
@@ -49,7 +40,7 @@ export async function saveProduct(_prev, formData) {
   let images = [];
   try {
     images = JSON.parse(String(formData.get("images") || "[]"))
-      .filter((u) => typeof u === "string" && /^https?:\/\//.test(u))
+      .filter((u) => typeof u === "string" && (/^https?:\/\//.test(u) || u.startsWith("/img/")))
       .slice(0, 20);
   } catch {
     return { error: "Lista de fotos inválida." };
@@ -79,7 +70,7 @@ export async function saveProduct(_prev, formData) {
   let removed = [];
   try {
     const previous = JSON.parse(String(formData.get("original_images") || "[]"));
-    removed = previous.filter((u) => !images.includes(u) && isBlobUrl(u));
+    removed = previous.filter((u) => !images.includes(u));
   } catch {}
 
   let newId;
@@ -89,9 +80,8 @@ export async function saveProduct(_prev, formData) {
     return { error: "No se pudo guardar: " + e.message };
   }
 
-  if (removed.length && process.env.BLOB_READ_WRITE_TOKEN) {
-    await del(removed).catch(() => {});
-  }
+  await deleteImages(removed).catch(() => {});
+  await cleanupOrphanImages().catch(() => {});
 
   revalidatePath("/", "layout");
   redirect(`/admin?ok=${id ? "editado" : "creado"}&id=${newId}`);
@@ -101,8 +91,7 @@ export async function deleteProduct(formData) {
   await requireAdmin();
   const id = Number(formData.get("id"));
   const images = await deleteProductById(id);
-  const blobs = images.filter(isBlobUrl);
-  if (blobs.length && process.env.BLOB_READ_WRITE_TOKEN) await del(blobs).catch(() => {});
+  await deleteImages(images).catch(() => {});
   revalidatePath("/", "layout");
   redirect("/admin?ok=eliminado");
 }

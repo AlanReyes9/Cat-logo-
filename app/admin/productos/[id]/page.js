@@ -17,7 +17,7 @@ export default async function EditProductPage({ params }) {
       <AdminHeader />
       <main className="wrap main">
         <h1>Editar producto</h1>
-        <ProductForm product={product} blobReady={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
+        <ProductForm product={product} />
       </main>
     </>
   );

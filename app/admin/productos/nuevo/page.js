@@ -13,7 +13,7 @@ export default async function NewProductPage() {
       <AdminHeader />
       <main className="wrap main">
         <h1>Nuevo producto</h1>
-        <ProductForm blobReady={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
+        <ProductForm />
       </main>
     </>
   );

@@ -1,7 +1,6 @@
 "use client";
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { upload } from "@vercel/blob/client";
 import { saveProduct } from "./actions";
 
 const CATEGORIES = [
@@ -10,7 +9,35 @@ const CATEGORIES = [
   "Motores", "Herramientas", "Refacciones", "Accesorios",
 ];
 
-export default function ProductForm({ product, blobReady }) {
+/** Reduce la foto (máx. 1600 px, WebP) para que ocupe poco espacio en la base de datos. */
+async function compress(file) {
+  if (file.type === "image/gif") return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const blob = await new Promise((res) => canvas.toBlob(res, "image/webp", 0.82));
+  if (blob && blob.type === "image/webp") return blob;
+  return await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+}
+
+async function uploadImage(file) {
+  const data = await compress(file);
+  const body = new FormData();
+  body.append("file", data, file.name);
+  const res = await fetch("/api/images", { method: "POST", body });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || `Error ${res.status}`);
+  return json.url;
+}
+
+export default function ProductForm({ product }) {
   const p = product ?? { active: true, images: [], stock: 0 };
   const [state, action, pending] = useActionState(saveProduct, null);
   const [images, setImages] = useState(p.images ?? []);
@@ -24,17 +51,17 @@ export default function ProductForm({ product, blobReady }) {
     const list = Array.from(files || []);
     if (!list.length) return;
     setUploading((n) => n + list.length);
-    await Promise.all(list.map(async (file) => {
+    // Una por una para conservar el orden en que se eligieron
+    for (const file of list) {
       try {
-        const safe = file.name.toLowerCase().replace(/[^a-z0-9.\-_]/g, "-");
-        const blob = await upload(`productos/${safe}`, file, { access: "public", handleUploadUrl: "/api/upload" });
-        setImages((prev) => [...prev, blob.url]);
+        const url = await uploadImage(file);
+        setImages((prev) => [...prev, url]);
       } catch (e) {
         setUpErr(`No se pudo subir ${file.name}: ${e.message}`);
       } finally {
         setUploading((n) => n - 1);
       }
-    }));
+    }
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -94,8 +121,8 @@ export default function ProductForm({ product, blobReady }) {
             <label className="field"><span>Precio *</span>
               <input name="price" type="number" step="0.01" min="0" required defaultValue={p.price ?? ""} placeholder="0.00" />
             </label>
-            <label className="field"><span>Precio anterior <small className="muted">(opcional, para mostrar oferta)</small></span>
-              <input name="compare_price" type="number" step="0.01" min="0" defaultValue={p.compare_price ?? ""} />
+            <label className="field"><span>Precio anterior</span>
+              <input name="compare_price" type="number" step="0.01" min="0" defaultValue={p.compare_price ?? ""} placeholder="Opcional, para mostrar oferta" />
             </label>
           </div>
           <label className="field"><span>Stock</span>
@@ -121,17 +148,13 @@ export default function ProductForm({ product, blobReady }) {
             {Array.from({ length: uploading }).map((_, i) => <div key={"up" + i} className="img-item loading">Subiendo…</div>)}
           </div>
 
-          {blobReady ? (
-            <label className="dropzone"
+          <label className="dropzone"
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); onFiles(e.dataTransfer.files); }}>
               <input ref={fileRef} type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files)} hidden />
               <b>Subir fotos</b>
-              <span className="muted small">Arrastra aquí o haz clic · JPG, PNG, WebP · máx. 10 MB c/u</span>
+              <span className="muted small">Arrastra aquí o haz clic · JPG, PNG, WebP · se optimizan automáticamente</span>
             </label>
-          ) : (
-            <p className="warn small">Subida de archivos desactivada: conecta un Blob store en Vercel. Puedes pegar enlaces abajo.</p>
-          )}
           <div className="url-add">
             <input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="…o pega el enlace de una imagen"
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addUrl(); } }} />
