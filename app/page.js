@@ -7,7 +7,8 @@ import SetupNotice from "@/components/SetupNotice";
 import SortSelect from "@/components/SortSelect";
 import HeroSlider from "@/components/HeroSlider";
 import Rail from "@/components/Rail";
-import { hasDatabase, listPublicProducts, listCategories } from "@/lib/db";
+import WaFloat from "@/components/WaFloat";
+import { hasDatabase, listPublicProducts, listCategories, getWhatsApp } from "@/lib/db";
 import { money, discountPct } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -40,8 +41,8 @@ export default async function CatalogPage({ searchParams }) {
   const byNewest = [...products].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   let featured = withImg.filter((p) => p.featured);
   if (!featured.length) featured = byNewest.filter((p) => p.images.length);
-  const slides = featured.slice(0, 6).map((p) => ({
-    id: p.id, name: p.name, brand: p.brand, category: p.category, image: p.images[0],
+  const slides = featured.slice(0, 8).map((p) => ({
+    id: p.id, name: p.name, brand: p.brand, category: p.category, image: p.images[0], image2: p.images[1] || null,
     priceText: money(p.price), oldText: discountPct(p) ? money(p.compare_price) : null, discount: discountPct(p),
   }));
   const offers = products.filter((p) => discountPct(p) > 0);
@@ -50,7 +51,7 @@ export default async function CatalogPage({ searchParams }) {
   return (
     <>
       <SiteHeader q={q} />
-      {!filtering && !error && slides.length > 0 && <HeroSlider slides={slides} />}
+      {!filtering && !error && slides.length > 0 && <HeroSlider slides={slides} waNumber={await getWhatsApp()} />}
 
       <main className="wrap main">
         {!hasDatabase() || error ? (
@@ -112,6 +113,7 @@ export default async function CatalogPage({ searchParams }) {
         )}
       </main>
       <SiteFooter />
+      <WaFloat />
     </>
   );
 }

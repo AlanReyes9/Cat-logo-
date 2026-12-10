@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { STORE_NAME, WHATSAPP } from "@/lib/format";
+import { STORE_NAME, formatPhone, waLink } from "@/lib/format";
+import { getWhatsApp } from "@/lib/db";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const wa = await getWhatsApp();
   return (
     <footer className="site-footer">
       <div className="wrap footer-row">
@@ -11,7 +13,7 @@ export default function SiteFooter() {
         </div>
         <nav className="footer-links" aria-label="Enlaces">
           <Link href="/">Catálogo</Link>
-          {WHATSAPP && <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {wa && <a href={waLink(wa)} target="_blank" rel="noopener noreferrer">WhatsApp {formatPhone(wa)}</a>}
         </nav>
       </div>
       <div className="wrap footer-legal">© {new Date().getFullYear()} {STORE_NAME}</div>

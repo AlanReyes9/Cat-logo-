@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isAdmin, passwordMatches, startSession, endSession } from "@/lib/auth";
-import { upsertProduct, deleteProductById, setActive, deleteImages, cleanupOrphanImages } from "@/lib/db";
+import { upsertProduct, deleteProductById, setActive, deleteImages, cleanupOrphanImages, setSetting } from "@/lib/db";
+import { normalizePhone } from "@/lib/format";
 
 async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -100,4 +101,20 @@ export async function toggleActive(formData) {
   await requireAdmin();
   await setActive(Number(formData.get("id")), formData.get("active") === "true");
   revalidatePath("/", "layout");
+}
+
+export async function saveSettings(_prev, formData) {
+  await requireAdmin();
+  const raw = formData.get("clear") ? "" : String(formData.get("whatsapp") ?? "").trim();
+  const number = normalizePhone(raw);
+  if (raw && (number.length < 8 || number.length > 15)) {
+    return { error: "Ese número no parece válido. Escríbelo con el código de país, por ejemplo 1 809 555 1234." };
+  }
+  try {
+    await setSetting("whatsapp", number);
+  } catch (e) {
+    return { error: "No se pudo guardar: " + e.message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: number ? "Número guardado. Los botones de WhatsApp ya escriben a este número." : "Número borrado. Los botones de WhatsApp ya no aparecen en el catálogo.", number };
 }

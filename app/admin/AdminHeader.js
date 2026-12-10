@@ -10,6 +10,7 @@ export default function AdminHeader() {
         <nav className="header-nav">
           <Link href="/admin">Productos</Link>
           <Link href="/admin/productos/nuevo">+ Nuevo</Link>
+          <Link href="/admin/ajustes">WhatsApp</Link>
           <Link href="/" target="_blank">Catálogo ↗</Link>
           <form action={logout}><button className="linklike">Salir</button></form>
         </nav>
