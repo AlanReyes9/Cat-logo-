@@ -37,11 +37,11 @@ export default async function ProductPage({ params }) {
   return (
     <>
       <SiteHeader />
-      <main className="wrap main">
+      <main className="wrap main has-buybar">
         <nav className="crumbs">
           <Link href="/">Catálogo</Link>
           {p.category && <> / <Link href={`/?cat=${encodeURIComponent(p.category)}`}>{p.category}</Link></>}
-          {" "}/ <span>{p.name}</span>
+          {" "}/ <span className="crumb-current">{p.name}</span>
         </nav>
 
         <div className="detail">
@@ -96,6 +96,17 @@ export default async function ProductPage({ params }) {
           </section>
         )}
       </main>
+      <div className="buybar">
+        <div>
+          <span className="price">{money(p.price)}</span>
+          <span className={p.stock > 0 ? "stock in" : "stock out"}>{p.stock > 0 ? "Disponible" : "Agotado"}</span>
+        </div>
+        {WHATSAPP && (
+          <a className="btn btn-wa" href={`https://wa.me/${WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer">
+            Pedir por WhatsApp
+          </a>
+        )}
+      </div>
       <SiteFooter />
     </>
   );

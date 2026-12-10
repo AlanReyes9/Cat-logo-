@@ -3,6 +3,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ProductCard from "@/components/ProductCard";
 import SetupNotice from "@/components/SetupNotice";
+import SortSelect from "@/components/SortSelect";
+import { Suspense } from "react";
 import { hasDatabase, listPublicProducts, listCategories } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -36,12 +38,12 @@ export default async function CatalogPage({ searchParams }) {
       <section className="hero">
         <div className="wrap">
           <h1>Piezas y componentes electrónicos</h1>
-          <p>Encuentra lo que necesitas para tu proyecto o reparación. Precios actualizados y fotos reales.</p>
+          <p className="hero-sub">Encuentra lo que necesitas para tu proyecto o reparación. Precios actualizados y fotos reales.</p>
           <form className="search" action="/" method="get">
             <input type="search" name="q" defaultValue={q} placeholder="Buscar por nombre, marca o número de parte…" aria-label="Buscar" />
             {category && <input type="hidden" name="cat" value={category} />}
             {sort && <input type="hidden" name="orden" value={sort} />}
-            <button type="submit">Buscar</button>
+            <button type="submit" aria-label="Buscar"><span className="hide-sm">Buscar</span><span className="show-sm" aria-hidden>🔍</span></button>
           </form>
         </div>
       </section>
@@ -60,20 +62,10 @@ export default async function CatalogPage({ searchParams }) {
                   </Link>
                 ))}
               </div>
-              <form action="/" method="get" className="sort">
-                {q && <input type="hidden" name="q" value={q} />}
-                {category && <input type="hidden" name="cat" value={category} />}
-                <label>
-                  Ordenar:{" "}
-                  <select name="orden" defaultValue={sort}>
-                    <option value="">Destacados</option>
-                    <option value="precio-asc">Precio: menor a mayor</option>
-                    <option value="precio-desc">Precio: mayor a menor</option>
-                    <option value="nombre">Nombre</option>
-                  </select>
-                </label>
-                <button type="submit" className="btn-ghost small">Aplicar</button>
-              </form>
+              <div className="sort">
+                <span className="muted small">Ordenar:</span>
+                <Suspense fallback={null}><SortSelect value={sort} /></Suspense>
+              </div>
             </div>
 
             <p className="muted small results">

@@ -119,14 +119,14 @@ export default function ProductForm({ product }) {
           <h2>Precio y existencia</h2>
           <div className="row2">
             <label className="field"><span>Precio *</span>
-              <input name="price" type="number" step="0.01" min="0" required defaultValue={p.price ?? ""} placeholder="0.00" />
+              <input name="price" type="number" inputMode="decimal" step="0.01" min="0" required defaultValue={p.price ?? ""} placeholder="0.00" />
             </label>
             <label className="field"><span>Precio anterior</span>
-              <input name="compare_price" type="number" step="0.01" min="0" defaultValue={p.compare_price ?? ""} placeholder="Opcional, para mostrar oferta" />
+              <input name="compare_price" type="number" inputMode="decimal" step="0.01" min="0" defaultValue={p.compare_price ?? ""} placeholder="Opcional, para mostrar oferta" />
             </label>
           </div>
           <label className="field"><span>Stock</span>
-            <input name="stock" type="number" step="1" min="0" defaultValue={p.stock ?? 0} />
+            <input name="stock" type="number" inputMode="numeric" step="1" min="0" defaultValue={p.stock ?? 0} />
           </label>
           <label className="check"><input type="checkbox" name="active" defaultChecked={p.active} /> Visible en el catálogo</label>
           <label className="check"><input type="checkbox" name="featured" defaultChecked={p.featured} /> Destacado (aparece primero)</label>
@@ -152,8 +152,8 @@ export default function ProductForm({ product }) {
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); onFiles(e.dataTransfer.files); }}>
               <input ref={fileRef} type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files)} hidden />
-              <b>Subir fotos</b>
-              <span className="muted small">Arrastra aquí o haz clic · JPG, PNG, WebP · se optimizan automáticamente</span>
+              <b>📷 Subir fotos</b>
+              <span className="muted small">Toca para elegir de tu galería o tomar una foto · se optimizan automáticamente</span>
             </label>
           <div className="url-add">
             <input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="…o pega el enlace de una imagen"
