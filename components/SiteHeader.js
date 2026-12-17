@@ -2,6 +2,7 @@ import Link from "next/link";
 import { STORE_NAME, waLink } from "@/lib/format";
 import { getWhatsApp } from "@/lib/db";
 import WaIcon from "./WaIcon";
+import Logo from "./Logo";
 
 export default async function SiteHeader({ q = "" }) {
   const wa = await getWhatsApp();
@@ -9,12 +10,7 @@ export default async function SiteHeader({ q = "" }) {
     <header className="site-header">
       <div className="wrap header-row">
         <Link href="/" className="brand" aria-label={`${STORE_NAME}, inicio`}>
-          <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden>
-            <rect x="7" y="7" width="18" height="18" rx="3" fill="currentColor" />
-            <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M11 3v4M16 3v4M21 3v4M11 25v4M16 25v4M21 25v4M3 11h4M3 16h4M3 21h4M25 11h4M25 16h4M25 21h4" />
-            </g>
-          </svg>
+          <Logo className="brand-mark" />
           <span>{STORE_NAME}</span>
         </Link>
         <form className="header-search" action="/" method="get" role="search">

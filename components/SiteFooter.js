@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { STORE_NAME, formatPhone, waLink } from "@/lib/format";
 import { getWhatsApp } from "@/lib/db";
+import Logo from "./Logo";
 
 export default async function SiteFooter() {
   const wa = await getWhatsApp();
@@ -8,7 +9,7 @@ export default async function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap footer-row">
         <div>
-          <strong className="footer-brand">{STORE_NAME}</strong>
+          <strong className="footer-brand"><Logo className="footer-mark" />{STORE_NAME}</strong>
           <p>Piezas y componentes electrónicos en República Dominicana. Precios en pesos dominicanos (RD$).</p>
         </div>
         <nav className="footer-links" aria-label="Enlaces">

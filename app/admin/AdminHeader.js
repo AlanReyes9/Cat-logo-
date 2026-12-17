@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { logout } from "./actions";
 import { STORE_NAME } from "@/lib/format";
+import Logo from "@/components/Logo";
 
 export default function AdminHeader() {
   return (
     <header className="site-header admin">
       <div className="wrap header-row">
-        <Link href="/admin" className="brand"><span className="brand-mark" aria-hidden>⚙</span><span>{STORE_NAME} <span className="hide-sm">· </span><small className="admin-badge">Admin</small></span></Link>
+        <Link href="/admin" className="brand"><Logo className="brand-mark" /><span>{STORE_NAME} <span className="hide-sm">· </span><small className="admin-badge">Admin</small></span></Link>
         <nav className="header-nav">
           <Link href="/admin">Productos</Link>
           <Link href="/admin/productos/nuevo">+ Nuevo</Link>
