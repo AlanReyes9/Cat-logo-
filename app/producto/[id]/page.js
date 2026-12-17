@@ -16,10 +16,19 @@ export async function generateMetadata({ params }) {
   if (!hasDatabase()) return {};
   const p = await getProduct(id, { onlyActive: true }).catch(() => null);
   if (!p) return { title: "Producto no encontrado" };
+  const title = `${p.name} · ${money(p.price)}`;
+  const description = (p.description?.replace(/\s+/g, " ").slice(0, 160)) ||
+    [p.brand, p.sku && `No. de parte ${p.sku}`, p.stock > 0 ? "Disponible" : "Agotado"].filter(Boolean).join(" · ");
+  // ?v= cambia cuando se edita el producto, para que WhatsApp no muestre una foto vieja
+  const v = new Date(p.updated_at).getTime() || 0;
+  const images = p.images.length
+    ? [{ url: `/og/producto/${p.id}?v=${v}`, width: 600, height: 600, type: "image/jpeg", alt: p.name }]
+    : [{ url: "/og-logo.jpg", width: 600, height: 600, type: "image/jpeg" }];
   return {
     title: p.name,
-    description: p.description?.slice(0, 160) || `${p.name} — ${money(p.price)}`,
-    openGraph: { images: p.images.slice(0, 1) },
+    description,
+    openGraph: { type: "website", title, description, url: `/producto/${p.id}`, images },
+    twitter: { card: "summary", title, description, images: images.map((i) => i.url) },
   };
 }
 
