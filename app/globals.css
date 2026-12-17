@@ -91,7 +91,7 @@ code { background: #E6ECF5; padding: 1px 6px; border-radius: 6px; }
 .hero-title { font-size: clamp(2.2rem, 5vw, 4.4rem); font-weight: 800; font-stretch: 78%; line-height: .98; letter-spacing: -.03em; margin-bottom: 14px; max-width: 13ch; text-wrap: balance; }
 .hero-brand { color: var(--board-ink); font-size: 1.05rem; margin-bottom: 18px; }
 .hero-price { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
-.hero-price span { font-family: var(--display); font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 700; color: var(--solder); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.hero-price span { font-family: var(--display); font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 800; color: #FFD23F; text-shadow: 0 0 22px rgba(255,210,63,.35); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .hero-price s { color: rgba(213,224,240,.65); font-size: 1.1rem; }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn.hero-wa { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.25); }
@@ -250,8 +250,8 @@ code { background: #E6ECF5; padding: 1px 6px; border-radius: 6px; }
 .btn { background: var(--board); color: #fff; }
 .btn:hover { background: var(--board-2); }
 .btn:disabled { opacity: .6; cursor: progress; }
-.btn-copper { background: var(--copper); color: #0B2340; padding: 13px 26px; font-size: 1rem; }
-.btn-copper:hover { background: var(--solder); }
+.btn-copper { background: #1479AE; color: #fff; padding: 13px 26px; font-size: 1rem; box-shadow: 0 8px 22px -10px rgba(34,166,224,.8); }
+.btn-copper:hover { background: #0F6696; }
 .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .btn-ghost:hover { border-color: var(--copper); }
 .btn-ghost.small, .small.btn { padding: 6px 12px; font-size: .84rem; }
