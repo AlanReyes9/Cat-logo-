@@ -6,7 +6,7 @@ import { isAdmin } from "@/lib/auth";
 import { hasDatabase, getSettings } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "WhatsApp", robots: { index: false } };
+export const metadata = { title: "Contacto y redes", robots: { index: false } };
 
 export default async function SettingsPage() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -15,8 +15,8 @@ export default async function SettingsPage() {
     <>
       <AdminHeader />
       <main className="wrap main narrow">
-        <h1>WhatsApp para pedidos</h1>
-        {!hasDatabase() ? <SetupNotice /> : <SettingsForm initial={settings.whatsapp || ""} />}
+        <h1>Contacto y redes sociales</h1>
+        {!hasDatabase() ? <SetupNotice /> : <SettingsForm initial={{ whatsapp: settings.whatsapp || "", facebook: settings.facebook || "", instagram: settings.instagram || "" }} />}
       </main>
     </>
   );

@@ -61,7 +61,10 @@ code { background: #E7EFEA; padding: 1px 6px; border-radius: 6px; }
 .header-search input::placeholder { color: rgba(217,232,224,.7); }
 .header-search input:focus { outline: none; background: #fff; color: var(--ink); border-color: var(--solder); }
 .header-search:focus-within svg { stroke: var(--muted); }
-.header-wa { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 600; font-size: .92rem; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.08); flex: 0 0 auto; }
+.header-social { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.social-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.08); transition: background .15s; }
+.social-btn:hover { background: rgba(255,255,255,.18); }
+.header-wa { height: 40px; display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 600; font-size: .92rem; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.08); flex: 0 0 auto; }
 .header-wa:hover { background: rgba(255,255,255,.16); }
 
 /* ---------- Carrusel principal ---------- */
@@ -352,7 +355,8 @@ code { background: #E7EFEA; padding: 1px 6px; border-radius: 6px; }
   .header-row { height: auto; flex-wrap: wrap; gap: 10px 12px; padding-top: 10px; padding-bottom: 10px; }
   .brand { font-size: 1.08rem; }
   .header-search { order: 3; flex: 1 0 100%; max-width: none; margin: 0; }
-  .header-wa { margin-left: auto; padding: 8px 12px; }
+  .header-social { margin-left: auto; gap: 6px; }
+  .header-wa { width: 40px; padding: 0; justify-content: center; }
 
   .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: 14px; padding-top: 22px; padding-bottom: 64px; }
   .hero-media { order: -1; width: min(56vw, 210px); }
@@ -456,3 +460,7 @@ code { background: #E7EFEA; padding: 1px 6px; border-radius: 6px; }
   .login-card { padding: 24px; }
   .btn, .btn-ghost { min-height: 42px; }
 }
+
+/* Etiquetas con ícono en Ajustes */
+.field-icon { display: inline-flex; align-items: center; gap: 8px; }
+.field-icon svg { color: var(--board-2); }

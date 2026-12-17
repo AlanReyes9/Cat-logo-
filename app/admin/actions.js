@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isAdmin, passwordMatches, startSession, endSession } from "@/lib/auth";
 import { upsertProduct, deleteProductById, setActive, deleteImages, cleanupOrphanImages, setSetting } from "@/lib/db";
-import { normalizePhone } from "@/lib/format";
+import { normalizePhone, socialUrl } from "@/lib/format";
 
 async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -105,16 +105,23 @@ export async function toggleActive(formData) {
 
 export async function saveSettings(_prev, formData) {
   await requireAdmin();
-  const raw = formData.get("clear") ? "" : String(formData.get("whatsapp") ?? "").trim();
+  const raw = String(formData.get("whatsapp") ?? "").trim();
   const number = normalizePhone(raw);
   if (raw && (number.length < 8 || number.length > 15)) {
-    return { error: "Ese número no parece válido. Escríbelo con el código de país, por ejemplo 1 809 555 1234." };
+    return { error: "Ese número de WhatsApp no parece válido. Escríbelo con el código de país, por ejemplo 1 809 555 1234." };
   }
+  const facebook = socialUrl("facebook", formData.get("facebook"));
+  if (facebook === null) return { error: "Revisa el enlace de Facebook. Pega el enlace de tu página, por ejemplo facebook.com/aelectronic." };
+  const instagram = socialUrl("instagram", formData.get("instagram"));
+  if (instagram === null) return { error: "Revisa el usuario de Instagram. Escríbelo como @aelectronic o pega el enlace del perfil." };
+
   try {
     await setSetting("whatsapp", number);
+    await setSetting("facebook", facebook);
+    await setSetting("instagram", instagram);
   } catch (e) {
     return { error: "No se pudo guardar: " + e.message };
   }
   revalidatePath("/", "layout");
-  return { ok: number ? "Número guardado. Los botones de WhatsApp ya escriben a este número." : "Número borrado. Los botones de WhatsApp ya no aparecen en el catálogo.", number };
+  return { ok: "Datos guardados. Ya se ven en el catálogo.", values: { whatsapp: number, facebook, instagram } };
 }
