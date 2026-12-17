@@ -259,6 +259,44 @@ code { background: #E6ECF5; padding: 1px 6px; border-radius: 6px; }
 .btn-wa { background: #1FAF5A; color: #fff; margin-top: 18px; padding: 14px 24px; font-size: 1rem; width: 100%; max-width: 360px; }
 .btn-wa:hover { background: #179a4d; }
 
+/* ---------- Compartir ---------- */
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.detail-actions .btn-wa { margin-top: 0; flex: 1 1 240px; }
+.share-btn { padding: 13px 22px; font-size: 1rem; }
+.share-icon-btn { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--board); display: grid; place-items: center; cursor: pointer; }
+.share-icon-btn:hover { border-color: var(--copper); }
+.buybar-actions { display: flex; align-items: center; gap: 8px; }
+
+.share-sheet { border: 0; padding: 0; margin: auto; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(7,15,30,.55); }
+.share-sheet::backdrop { background: rgba(7,15,30,.55); backdrop-filter: blur(3px); }
+.share-sheet[open] { animation: share-in .22s ease-out; }
+@keyframes share-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+.share-inner { padding: 20px 20px 18px; }
+.share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.share-head h2 { font-size: 1.2rem; margin: 0; }
+.share-close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.share-close:hover { background: var(--line); }
+.share-item { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 18px; }
+.share-item img, .share-noimg { width: 56px; height: 56px; flex: 0 0 56px; object-fit: contain; border-radius: 10px; background: var(--paper); padding: 4px; }
+.share-name { margin: 0; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.share-price { margin: 2px 0 0; color: var(--copper-deep); font-weight: 700; }
+.share-grid { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 6px; }
+.share-net { display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; font-size: .8rem; color: var(--ink); text-decoration: none; background: none; border: 0; cursor: pointer; padding: 4px; border-radius: 12px; width: 100%; }
+.share-net:hover .share-dot { transform: translateY(-2px); }
+.share-dot { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: transform .15s; }
+.share-dot svg { width: 22px; height: 22px; }
+.net-wa .share-dot { background: #1FAF5A; }
+.net-fb .share-dot { background: #1877F2; }
+.net-x .share-dot { background: #111; }
+.net-tg .share-dot { background: #229ED9; }
+.net-mail .share-dot { background: var(--board-2); }
+.net-more .share-dot { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.share-url { display: flex; gap: 8px; }
+.share-url input { flex: 1; min-width: 0; font: inherit; font-size: .88rem; padding: 10px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); }
+.share-url .btn { flex: 0 0 auto; white-space: nowrap; }
+.share-url .btn.copied { background: var(--ok, #1FAF5A); }
+.share-hint { margin: 10px 2px 0; font-size: .82rem; color: var(--muted); }
+
 /* ---------- Pie ---------- */
 .site-footer { background: var(--board); color: var(--board-ink); margin-top: 24px; }
 .footer-row { display: flex; justify-content: space-between; gap: 24px; padding-top: 36px; padding-bottom: 24px; flex-wrap: wrap; }
@@ -407,7 +445,15 @@ code { background: #E6ECF5; padding: 1px 6px; border-radius: 6px; }
   .thumbs { padding: 2px 16px 6px; }
   .thumb { flex-basis: 60px; height: 60px; }
   .detail h1 { font-size: 1.75rem; }
-  .detail-info > .btn-wa { display: none; }
+  .detail-actions .btn-wa { display: none; }
+  .detail-actions .share-btn { width: 100%; }
+  .share-sheet { width: 100%; max-width: none; margin: auto 0 0; border-radius: 20px 20px 0 0; max-height: 90dvh; }
+  .share-sheet[open] { animation: share-up .25s ease-out; }
+  @keyframes share-up { from { transform: translateY(100%); } }
+  .share-inner { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .share-grid { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 12px 4px; }
+  .share-dot { width: 46px; height: 46px; }
+  .share-net { font-size: .74rem; padding: 2px; }
 
   .has-buybar { padding-bottom: 100px; }
   .buybar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between; gap: 12px;
@@ -416,6 +462,7 @@ code { background: #E6ECF5; padding: 1px 6px; border-radius: 6px; }
   .buybar .price { font-size: 1.3rem; }
   .buybar .stock { font-size: .8rem; margin: 0; }
   .buybar .btn-wa { margin: 0; width: auto; padding: 12px 22px; }
+  .buybar > .buybar-actions { flex-direction: row; gap: 8px; }
 
   .footer-row { flex-direction: column; gap: 14px; padding-top: 28px; }
   .has-buybar ~ .site-footer { padding-bottom: 76px; }

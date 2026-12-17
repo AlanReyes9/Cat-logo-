@@ -6,8 +6,10 @@ import Gallery from "@/components/Gallery";
 import ProductCard from "@/components/ProductCard";
 import Rail from "@/components/Rail";
 import WaIcon from "@/components/WaIcon";
+import ShareButton from "@/components/ShareButton";
+import { SITE_URL } from "@/lib/site";
 import { getProduct, getRelated, hasDatabase, getWhatsApp } from "@/lib/db";
-import { money, discountPct, waLink } from "@/lib/format";
+import { money, discountPct, waLink, STORE_NAME } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,13 @@ export default async function ProductPage({ params }) {
   const waHref = wa
     ? waLink(wa, inStock ? `Hola, quiero pedir: ${ref}, ${money(p.price)}.` : `Hola, ¿cuándo vuelven a tener ${ref}?`)
     : null;
+  const share = {
+    url: `${SITE_URL}/producto/${p.id}`,
+    title: p.name,
+    text: `${p.name} · ${money(p.price)} en ${STORE_NAME}`,
+    image: p.images[0] || null,
+    price: money(p.price),
+  };
 
   return (
     <>
@@ -77,11 +86,14 @@ export default async function ProductPage({ params }) {
               <span className="stock-led" aria-hidden />
               {p.stock > 0 ? `Disponible, ${p.stock} en existencia` : "Agotado por el momento"}
             </p>
-            {waHref && (
-              <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
-                <WaIcon /> {inStock ? "Pedir por WhatsApp" : "Preguntar por WhatsApp"}
-              </a>
-            )}
+            <div className="detail-actions">
+              {waHref && (
+                <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+                  <WaIcon /> {inStock ? "Pedir por WhatsApp" : "Preguntar por WhatsApp"}
+                </a>
+              )}
+              <ShareButton {...share} />
+            </div>
             {p.description && (
               <section className="block">
                 <h2>Descripción</h2>
@@ -114,11 +126,14 @@ export default async function ProductPage({ params }) {
           <span className="price">{money(p.price)}</span>
           <span className={p.stock > 0 ? "stock in" : "stock out"}><span className="stock-led" aria-hidden />{p.stock > 0 ? "Disponible" : "Agotado"}</span>
         </div>
-        {waHref && (
-          <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
-            <WaIcon /> {inStock ? "Pedir" : "Preguntar"}
-          </a>
-        )}
+        <div className="buybar-actions">
+          <ShareButton {...share} variant="icon" />
+          {waHref && (
+            <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+              <WaIcon /> {inStock ? "Pedir" : "Preguntar"}
+            </a>
+          )}
+        </div>
       </div>
       <SiteFooter />
     </>
