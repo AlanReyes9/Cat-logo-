@@ -10,7 +10,7 @@ export const metadata = {
   description: "Catálogo de piezas y componentes electrónicos con precios en RD$ y fotos reales.",
 };
 
-export const viewport = { themeColor: "#0E3B2E" };
+export const viewport = { themeColor: "#13284A" };
 
 export default function RootLayout({ children }) {
   return (
